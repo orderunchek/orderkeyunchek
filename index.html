@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIIW STORE - Beli Key</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Warna kustom berdasarkan desain gelap modern */
+        body {
+            background-color: #0d1117; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .card-bg {
+            background-color: #1a2234;
+        }
+        .input-bg {
+            background-color: #242c40;
+        }
+        .item-card {
+            background-color: #242c40;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .item-card.selected {
+            border-color: #a855f7; 
+            background-color: #2d3748;
+        }
+        .text-purple-custom {
+            color: #b983ff;
+        }
+        .btn-purple {
+            background-color: #8b5cf6;
+        }
+        .btn-purple:hover {
+            background-color: #7c3aed;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen pb-10">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center p-5 mb-2 max-w-md mx-auto">
+        <h1 class="text-2xl font-black italic"><span class="text-purple-custom">KIIIW</span> STORE</h1>
+        <a href="https://chat.whatsapp.com/L8zNE7IkXvp3E69VbwXuxG?mode=gi_t" target="_blank" class="bg-slate-700/50 hover:bg-slate-700 rounded-full px-4 py-2 text-sm font-medium transition">
+            Grup WA
+        </a>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 space-y-6">
+        
+        <!-- Input Nama Section -->
+        <section class="card-bg rounded-3xl p-6 shadow-lg border border-slate-800/50">
+            <h2 class="text-lg font-bold mb-4">Masukan Nama / Key</h2>
+            <div class="relative">
+                <input type="text" id="username" placeholder="Contoh: admin" 
+                    class="w-full input-bg rounded-xl p-4 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-purple-500 transition">
+            </div>
+        </section>
+
+        <!-- Pilih Durasi Section -->
+        <section class="card-bg rounded-3xl p-6 shadow-lg border border-slate-800/50">
+            <h2 class="text-lg font-bold mb-4">Pilih Durasi</h2>
+            <div class="grid grid-cols-2 gap-4" id="packageGrid">
+                <!-- Konten dibuat via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Ringkasan & Pembayaran Section -->
+        <section class="card-bg rounded-3xl p-6 shadow-lg border border-slate-800/50">
+            <h2 class="text-lg font-bold mb-5">Pembayaran via WhatsApp</h2>
+            
+            <div class="space-y-3 mb-5 border-b border-slate-700 pb-5 text-sm">
+                <div class="flex justify-between items-center text-gray-400">
+                    <span>Key:</span> 
+                    <span id="summaryDuration" class="text-gray-200 font-medium">-</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-400">
+                    <span>Harga:</span> 
+                    <span id="summaryPrice" class="text-gray-200 font-medium">Rp 0</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-400">
+                    <span>Admin:</span> 
+                    <span class="text-green-400 font-medium">Rp 350</span>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 text-lg font-bold">
+                <span>Total:</span> 
+                <span id="summaryTotal" class="text-purple-custom">Rp 0</span>
+            </div>
+
+            <!-- Box Instruksi -->
+            <div class="input-bg rounded-xl p-4 flex items-center gap-4 mb-6 border border-slate-700">
+                <div class="flex-shrink-0 text-green-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                </div>
+                <div class="text-xs uppercase text-gray-300 leading-tight font-bold tracking-tight">
+                    KONFIRMASI PEMBAYARAN KE BAWAH
+                </div>
+            </div>
+
+            <button id="buyBtn" onclick="checkout()" class="w-full btn-purple text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-95">
+                Beli Sekarang
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // Paket yang tersedia
+        const packages = [
+            { id: 1, duration: 4, price: 4000 },
+            { id: 2, duration: 5, price: 5000 },
+            { id: 3, duration: 6, price: 6000 },
+            { id: 4, duration: 8, price: 8000 },
+            { id: 5, duration: 10, price: 10000 },
+            { id: 6, duration: 15, price: 15000 }
+        ];
+
+        const adminFee = 350;
+        let selectedPackage = null;
+
+        function formatRupiah(number) {
+            return 'Rp ' + number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('packageGrid');
+            grid.innerHTML = '';
+            packages.forEach(pkg => {
+                const isSelected = selectedPackage && selectedPackage.id === pkg.id;
+                grid.innerHTML += `
+                    <div onclick="selectPackage(${pkg.id})" class="item-card rounded-xl p-4 flex flex-col justify-center ${isSelected ? 'selected' : ''}">
+                        <span class="text-xs text-gray-400 mb-1">Durasi</span>
+                        <span class="text-base font-semibold text-white mb-2">${pkg.duration} Jam</span>
+                        <span class="text-sm font-bold text-purple-custom">${formatRupiah(pkg.price)}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function selectPackage(id) {
+            selectedPackage = packages.find(p => p.id === id);
+            renderPackages();
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const elDuration = document.getElementById('summaryDuration');
+            const elPrice = document.getElementById('summaryPrice');
+            const elTotal = document.getElementById('summaryTotal');
+
+            if (selectedPackage) {
+                elDuration.textContent = `${selectedPackage.duration} Jam`;
+                elPrice.textContent = formatRupiah(selectedPackage.price);
+                const total = selectedPackage.price + adminFee;
+                elTotal.textContent = formatRupiah(total);
+            } else {
+                elDuration.textContent = '-';
+                elPrice.textContent = 'Rp 0';
+                elTotal.textContent = 'Rp 0';
+            }
+        }
+
+        function checkout() {
+            const usernameInput = document.getElementById('username').value.trim();
+            if (!usernameInput) {
+                alert('Silakan masukan Nama / Key terlebih dahulu!');
+                return;
+            }
+            if (!selectedPackage) {
+                alert('Silakan pilih durasi terlebih dahulu!');
+                return;
+            }
+
+            const total = selectedPackage.price + adminFee;
+            
+            // Format Pesan WhatsApp Sesuai Instruksi Terbaru
+            const message = `Halo Admin kiiiwjasteb, saya ingin mengkonfirmasi pembayaran:\n\n` +
+                            `*Nama/Key:* ${usernameInput}\n` +
+                            `*Durasi:* ${selectedPackage.duration} Jam\n` +
+                            `*Total Bayar:* ${formatRupiah(total)}\n\n` +
+                            `khusus yang mau order key apk unchek Transfer ke dana ni👇🏻\n` +
+                            `DANA: 083199388742\n\n` +
+                            `-kepada seluruh yang udh order tolong di sertakan bukti transfer nya biar proses pembuatan key apk unchek nya lancar`;
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/6283827384467?text=${encodedMessage}`, '_blank');
+        }
+
+        renderPackages();
+    </script>
+</body>
+</html>
